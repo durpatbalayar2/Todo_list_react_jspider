@@ -54,7 +54,9 @@ function TaskManagement() {
     },
   ];
 
-  const [taskData, setTaskData] = useState(todos);
+  const [taskData, setTaskData] = useState(
+    JSON.parse(localStorage.getItem("taskData")) || todos,
+  );
   const [editTask, setEditTask] = useState(null);
 
   function handleAddTask(task) {
@@ -86,18 +88,24 @@ function TaskManagement() {
         dueDate: dueDate.toLocaleDateString("sv-SE"),
       };
 
-      setTaskData((prev) => [...prev, newObj]);
+      let arr = [...taskData, newObj];
+
+      localStorage.setItem("taskData", JSON.stringify(arr));
+      setTaskData(arr);
     }
   }
 
   function handleDelete(id) {
     let res = taskData.filter((elem) => elem.id !== id);
     setTaskData(res);
+    localStorage.setItem("taskData",JSON.stringify(res))
   }
 
   function handleEdit(id) {
     let res = taskData.find((elem) => elem.id === id);
     setEditTask(res);
+    localStorage.setItem("taskData",JSON.stringify(res))
+
   }
 
   function handleStatus(id) {
@@ -113,9 +121,7 @@ function TaskManagement() {
       <NavBar taskData={taskData} />
 
       <div className="container-fluid flex-grow-1 overflow-hidden py-3">
-
         <div className="row h-100 g-4">
-          
           <div className="col-12 col-lg-4 h-100 overflow-auto">
             <FormInput onAddTask={handleAddTask} oneEditTask={editTask} />
           </div>
